@@ -1,37 +1,24 @@
 import axios from 'axios'
 import { createApiThunk } from '../../helpers/createApiThunk'
 
-export const fetchAllOrderThunk = createApiThunk(
-  'allOrder/fetchAllOrder',
-  async ({ page = 1, limit } = {}, token) => {
-    const skip = (page - 1) * limit
-    const { data } = await axios.get(`/api/orders/?limit=${limit}&skip=${skip}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
+export const fetchAllOrderThunk = createApiThunk('allOrder/fetchAllOrder', async ({ page = 1, limit = 10 } = {}) => {
+  const { data } = await axios.get(`/api/dashboard/orders?page=${page}&limit=${limit}`, {
+    baseURL: '',
+  })
+  return data.orders
+})
 
-    return data.orders
-  },
-  { withAuth: true },
-)
+export const fetchOrderByUserThunk = createApiThunk('order/fetchOrderByUser', async () => {
+  const { data } = await axios.get('/api/account/orders', {
+    baseURL: '',
+  })
 
-export const fetchOrderByUserThunk = createApiThunk(
-  'order/fetchOrderByUser',
-  async (userId, token) => {
-    const { data } = await axios.get(`/api/orders/user/${userId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-
-    return data
-  },
-  { withAuth: true },
-)
+  return data
+})
 
 export const createOrderThunk = createApiThunk('order/createOrder', async orderData => {
   const { data } = await axios.post('/api/orders', orderData, {
+    baseURL: '',
     headers: {
       'Content-Type': 'application/json',
     },

@@ -10,16 +10,24 @@ import Logo from '../Logo/Logo'
 import { useAppDispatch, useAppSelector } from '@/app/redux/hooks'
 import { fetchMainCategoryThunk } from '@/app/redux/features/mainCategories/thunks'
 import { logoutThunk } from '@/app/redux/features/auth/thunks'
+import { signOut, useSession } from 'next-auth/react'
 import s from './Sidebar.module.scss'
 
 const Sidebar = () => {
   const [toggle, setToggle] = useState(false)
   const mainCategories = useAppSelector(state => state.mainCategory.items)
-  const isAuth = useAppSelector(state => state.auth.isAuth)
-  const isAuthAdmin = useAppSelector(state => state.auth.user?.role)
+  // const isAuth = useAppSelector(state => state.auth.isAuth)
+  // const isAuthAdmin = useAppSelector(state => state.auth.user?.role)
 
   const dispatch = useAppDispatch()
   const router = useRouter()
+
+  // NextAuth session
+  const { data: session, status } = useSession()
+
+  const isAuth = status === 'authenticated'
+
+  const isAuthAdmin = session?.user?.role === 'administrator'
 
   useEffect(() => {
     if (mainCategories && mainCategories.length > 0) return
@@ -30,19 +38,32 @@ const Sidebar = () => {
     setToggle(!toggle)
   }
 
-  const handleClick = () => {
-    dispatch(logoutThunk()).then(() => {
-      router.push('/')
-    })
-    setToggle(false)
+  // const handleClick = () => {
+  //   dispatch(logoutThunk()).then(() => {
+  //     router.push('/')
+  //   })
+  //   setToggle(false)
+  // }
+
+  const handleClick = async () => {
+    try {
+      await signOut({ redirect: false })
+
+      setToggle(false)
+
+      router.replace('/')
+      router.refresh()
+    } catch (error) {
+      console.error('Logout error:', error)
+    }
   }
 
   const sidebarLinks = isAuth
     ? [
         {
-          icon: isAuthAdmin === 'administrator' ? FaBox : FaUser,
-          label: isAuthAdmin === 'administrator' ? 'Панель керування' : 'Особистий кабінет',
-          href: isAuthAdmin === 'administrator' ? '../../dashboard/orders' : '../../profile',
+          icon: isAuthAdmin ? FaBox : FaUser,
+          label: isAuthAdmin ? 'Панель керування' : 'Особистий кабінет',
+          href: isAuthAdmin ? '../../dashboard/orders' : '../../profile',
         },
         { icon: FaHeart, label: 'Обране', href: '../../favorites' },
         { icon: FaShoppingCart, label: 'Кошик', href: '../../cart' },

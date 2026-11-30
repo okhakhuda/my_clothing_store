@@ -6,7 +6,6 @@ axios.defaults.baseURL = process.env.NEXT_PUBLIC_NEXT_API_URL
 export const registerThunk = createAsyncThunk('user/register', async (user, { rejectWithValue }) => {
   try {
     const data = await axios.post('/api/auth/signup', user)
-    // console.log(data.data)
 
     return data.data
   } catch (error) {
@@ -14,62 +13,24 @@ export const registerThunk = createAsyncThunk('user/register', async (user, { re
   }
 })
 
-export const loginThunk = createAsyncThunk('user/login', async (user, { rejectWithValue }) => {
+export const repeatIsSendEmailThunk = createAsyncThunk('user/repeatVerifyEmail', async (_, { rejectWithValue }) => {
   try {
-    const data = await axios.post('/api/auth/login', user)
-    return data.data
+    const response = await axios.post('/api/account/verify', {}, { baseURL: '' })
+
+    return response.data
   } catch (error) {
-    return rejectWithValue({ error: error.response.data.message })
+    return rejectWithValue(error.response?.data?.message || error.message)
   }
 })
 
-export const repeatIsSendEmailThunk = createAsyncThunk('user/repeatVerifyEmail', async (email, { rejectWithValue }) => {
+export const updateAvatarThunk = createAsyncThunk('user/updateAvatar', async (formData, { rejectWithValue }) => {
   try {
-    const data = await axios.post('/api/users/verify', {
-      email,
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
+    const response = await axios.patch('/api/account/avatar', formData, {
+      baseURL: '',
     })
-    return data.data
+
+    return response.data
   } catch (error) {
-    return rejectWithValue({ error: error.response.data.message })
-  }
-})
-
-export const currentThunk = createAsyncThunk('user/current', async (token, { rejectWithValue }) => {
-  if (!token) return
-
-  try {
-    const data = await axios.get('/api/auth/current', {
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-    })
-    // console.log('currentThunk', data)
-
-    return data.data
-  } catch (error) {
-    return rejectWithValue(error.response.data.message)
-  }
-})
-
-export const logoutThunk = createAsyncThunk('user/logout', async (_, { rejectWithValue, getState }) => {
-  try {
-    const state = getState()
-    const token = state.auth.token
-    const data = await axios.post('/api/auth/logout', null, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-    // console.log(data)
-
-    return data.data
-  } catch (error) {
-    rejectWithValue({ error: error.message })
+    return rejectWithValue(error.response?.data?.message || error.message)
   }
 })

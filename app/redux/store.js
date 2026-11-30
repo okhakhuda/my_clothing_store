@@ -16,9 +16,9 @@ import { categoryReducer, categoryByMainSlugReducer } from './features/categorie
 import { orderAllReducer, orderByUserReducer } from './features/order/slices'
 
 const authPersistConfig = {
-  key: 'authToken',
+  key: 'auth',
   storage,
-  whitelist: ['token'],
+  whitelist: [],
   blacklist: ['error'],
 }
 

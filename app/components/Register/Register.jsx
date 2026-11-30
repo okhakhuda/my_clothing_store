@@ -6,6 +6,7 @@ import { registerThunk } from '../../redux/features/auth/thunks'
 import { useRouter } from 'next/navigation'
 import { useFormValidation } from '../hooks/useFormValidation'
 import ValidatedInput from '../ui/ValidatedInput/ValidatedInput'
+import { signIn } from 'next-auth/react'
 import s from './Register.module.scss'
 
 function Register() {
@@ -34,6 +35,7 @@ function Register() {
     if (!isFormValid) return
 
     setIsLoading(true)
+    setServerError('')
 
     try {
       await dispatch(
@@ -46,12 +48,26 @@ function Register() {
           // confirmPassword: values.confirmPassword,
         }),
       ).unwrap()
+
+      // Авторизація через NextAuth
+      const result = await signIn('credentials', {
+        email: values.email,
+        password: values.password,
+        redirect: false,
+      })
+
+      if (!result || result.error) {
+        // Реєстрація успішна, але вхід не відбувся
+        router.push('/login')
+        return
+      }
+
       reset()
-      router.push('/')
+      router.replace('/')
     } catch (error) {
       setServerError(error.message || '!!! Користувач з таким email або телефоном вже існує')
       // Серверна помилка (користувач існує)
-      handleChange('email', values.email) // Перевалідувати для показу помилки
+      handleChange('email', values.email)
     } finally {
       setIsLoading(false)
     }

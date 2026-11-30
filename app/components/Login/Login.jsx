@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useAppDispatch, useAppSelector } from '@/app/redux/hooks'
-import { loginThunk } from '../../redux/features/auth/thunks'
+// import { useAppDispatch, useAppSelector } from '@/app/redux/hooks'
+// import { loginThunk } from '../../redux/features/auth/thunks'
+import { signIn, getSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import ValidatedInput from '../ui/ValidatedInput/ValidatedInput'
 import { useFormValidation } from '../hooks/useFormValidation'
@@ -12,19 +13,19 @@ function Login() {
   const [serverError, setServerError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
-  const dispatch = useAppDispatch()
+  // const dispatch = useAppDispatch()
   const router = useRouter()
 
-  const token = useAppSelector(state => state.auth.token)
-  const user = useAppSelector(state => state.auth.user)
+  // const token = useAppSelector(state => state.auth.token)
+  // const user = useAppSelector(state => state.auth.user)
 
-  useEffect(() => {
-    if (token && user?.role === 'administrator') {
-      router.push('/dashboard/orders')
-    } else if (token && user?.role === 'user') {
-      router.push('/')
-    }
-  }, [router, token, user?.role])
+  // useEffect(() => {
+  //   if (token && user?.role === 'administrator') {
+  //     router.push('/dashboard/orders')
+  //   } else if (token && user?.role === 'user') {
+  //     router.push('/')
+  //   }
+  // }, [router, token, user?.role])
 
   const { values, errors, handleChange, hasErrors, reset } = useFormValidation(true)
 
@@ -42,13 +43,45 @@ function Login() {
 
     setIsLoading(true)
     try {
-      await dispatch(loginThunk({ email: values.email, password: values.password })).unwrap()
+      // await dispatch(loginThunk({ email: values.email, password: values.password })).unwrap()
+      const result = await signIn('credentials', {
+        email: values.email,
+        password: values.password,
+        redirect: false,
+      })
+
+      if (!result || result.error) {
+        throw new Error('Неправильний email або пароль')
+      }
+
+      // Отримуємо актуальну сесію
+      const session = await getSession()
       reset()
+      // Перенаправлення залежно від ролі
+      if (session?.user?.role === 'administrator') {
+        router.replace('/dashboard/orders')
+      } else {
+        router.replace('/')
+      }
     } catch (error) {
-      setServerError(error.message || 'Некоректні дані')
-      handleChange('email', values.email)
-      handleChange('password', values.password)
+      setServerError(error.message || 'Помилка авторизації')
+      // handleChange('email', values.email)
+      // handleChange('password', values.password)
     } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleGoogleLogin = async () => {
+    setIsLoading(true)
+    setServerError('')
+
+    try {
+      await signIn('google', {
+        callbackUrl: '/',
+      })
+    } catch {
+      setServerError('Не вдалося увійти через Google')
       setIsLoading(false)
     }
   }
@@ -103,6 +136,16 @@ function Login() {
               )}
             </button>
           </form>
+
+          <div className={s.googleLogin}>
+            <div className={s.divider}>
+              <span>або</span>
+            </div>
+
+            <button type="button" className={s.googleButton} onClick={handleGoogleLogin} disabled={isLoading}>
+              Увійти через Google
+            </button>
+          </div>
 
           <div className={s.loginFooter}>
             <button type="button" className={s.resetButton} onClick={reset} disabled={isLoading}>

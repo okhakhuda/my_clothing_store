@@ -67,6 +67,107 @@
   gap: 1.5rem;
   align-items: flex-start;
 }
+.avatarSection {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.avatarWrapper {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #f2f2f2;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #e5e7eb;
+}
+
+.avatarControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.avatarSelect,
+.avatarSave,
+.avatarCancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid #222;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.avatarSelect,
+.avatarSave {
+  color: #fff;
+  background: #222;
+
+  &:hover {
+    background: #444;
+  }
+}
+
+.avatarCancel {
+  color: #222;
+  background: #fff;
+
+  &:hover {
+    background: #eee;
+  }
+}
+
+.avatarActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatarSave:disabled,
+.avatarCancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.avatarHint {
+  color: #777;
+  font-size: 12px;
+}
+
+.avatarError {
+  margin: 0;
+  color: #d32f2f;
+  font-size: 13px;
+}
+
+.avatarPlaceholder {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-color: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #6b7280;
+}
 
 .avatarWrapper {
   flex-shrink: 0;
@@ -234,6 +335,143 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .avatarSection {
+      align-items: center;
+      gap: 15px;
+    }
+
+    .avatarWrapper {
+      width: 100px;
+      height: 100px;
+    }
+
+    .avatarControls {
+      flex: 1;
+    }
+
+    .avatarActions {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .avatarSection {
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .avatarWrapper {
+      width: 85px;
+      height: 85px;
+    }
+  }
+
+  .avatarSection {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 30px;
+  }
+
+  .avatarWrapper {
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #f2f2f2;
+  }
+
+  .avatar {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .avatarControls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .avatarSelect,
+  .avatarSave,
+  .avatarCancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid #222;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .avatarSelect,
+  .avatarSave {
+    color: #fff;
+    background: #222;
+
+    &:hover {
+      background: #444;
+    }
+  }
+
+  .avatarCancel {
+    color: #222;
+    background: #fff;
+
+    &:hover {
+      background: #eee;
+    }
+  }
+
+  .avatarActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .avatarSave:disabled,
+  .avatarCancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .avatarHint {
+    color: #777;
+    font-size: 12px;
+  }
+
+  .avatarError {
+    margin: 0;
+    color: #d32f2f;
+    font-size: 13px;
+  }
+
+  @media (max-width: 480px) {
+    .avatarSection {
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .avatarWrapper {
+      width: 85px;
+      height: 85px;
+    }
+
+    .avatarActions {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 
   .infoGrid {
