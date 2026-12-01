@@ -19,12 +19,19 @@ export async function GET(request) {
 
     const cookieName = process.env.NODE_ENV === 'production' ? '__Secure-authjs.session-token' : 'authjs.session-token'
 
+    // const token = await getToken({
+    //   req: request,
+    //   secret: process.env.AUTH_SECRET,
+    //   cookieName,
+    //   salt: cookieName,
+    //   secureCookie: process.env.NODE_ENV === 'production',
+    // })
     const token = await getToken({
       req: request,
       secret: process.env.AUTH_SECRET,
-      cookieName,
-      salt: cookieName,
-      secureCookie: process.env.NODE_ENV === 'production',
+      cookieName: 'authjs.session-token',
+      salt: 'authjs.session-token',
+      secureCookie: false,
     })
 
     console.log('[TOKEN DEBUG]', {
@@ -47,8 +54,15 @@ export async function GET(request) {
 
     const data = await response.json().catch(() => null)
 
-    return NextResponse.json(data, {
-      status: response.status,
+    // return NextResponse.json(data, {
+    //   status: response.status,
+    // })
+    return NextResponse.json({
+      hasSession: !!session,
+      hasUserId: !!session?.user?.id,
+      hasToken: !!token,
+      hasBackendAccessToken: !!token?.backendAccessToken,
+      cookieNames: request.cookies.getAll().map(c => c.name),
     })
   } catch (error) {
     console.error('[USER ORDERS ERROR]', error)
