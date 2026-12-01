@@ -7,6 +7,11 @@ import { getToken } from 'next-auth/jwt'
 export async function GET(request) {
   try {
     const session = await auth()
+    console.log('[AUTH DEBUG]', {
+      hasSession: !!session,
+      userId: session?.user?.id,
+      cookieNames: request.cookies.getAll().map(cookie => cookie.name),
+    })
 
     if (!session?.user?.id) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
@@ -20,6 +25,11 @@ export async function GET(request) {
       cookieName,
       salt: cookieName,
       secureCookie: process.env.NODE_ENV === 'production',
+    })
+
+    console.log('[TOKEN DEBUG]', {
+      hasToken: !!token,
+      hasBackendAccessToken: !!token?.backendAccessToken,
     })
 
     if (!token?.backendAccessToken) {

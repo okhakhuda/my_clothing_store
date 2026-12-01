@@ -7,6 +7,11 @@ export const dynamic = 'force-dynamic'
 export async function PATCH(request) {
   try {
     const session = await auth()
+    console.log('[AUTH DEBUG]', {
+      hasSession: !!session,
+      userId: session?.user?.id,
+      cookieNames: request.cookies.getAll().map(cookie => cookie.name),
+    })
 
     if (!session?.user?.id) {
       return NextResponse.json({ message: 'Необхідно авторизуватися' }, { status: 401 })
@@ -20,6 +25,11 @@ export async function PATCH(request) {
       cookieName,
       salt: cookieName,
       secureCookie: process.env.NODE_ENV === 'production',
+    })
+
+    console.log('[TOKEN DEBUG]', {
+      hasToken: !!token,
+      hasBackendAccessToken: !!token?.backendAccessToken,
     })
 
     if (!token?.backendAccessToken) {
