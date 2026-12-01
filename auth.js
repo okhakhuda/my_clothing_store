@@ -93,12 +93,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
   callbacks: {
     async jwt({ token, user, account, trigger }) {
-      console.log('[JWT CALLBACK]', {
-        trigger,
-        hasUser: !!user,
-        hasAccount: !!account,
-        hasBackendToken: !!token.backendAccessToken,
-      })
       // Google authorization
       if (account?.provider === 'google' && account.id_token) {
         const response = await fetch(`${BACKEND_URL}/api/auth/google`, {
