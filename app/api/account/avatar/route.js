@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { getToken } from 'next-auth/jwt'
 
+export const dynamic = 'force-dynamic'
+
 export async function PATCH(request) {
   try {
     const session = await auth()
@@ -10,12 +12,19 @@ export async function PATCH(request) {
       return NextResponse.json({ message: 'Необхідно авторизуватися' }, { status: 401 })
     }
 
+    const cookieName = process.env.NODE_ENV === 'production' ? '__Secure-authjs.session-token' : 'authjs.session-token'
+
     const token = await getToken({
       req: request,
       secret: process.env.AUTH_SECRET,
+      cookieName,
+      salt: cookieName,
+      secureCookie: process.env.NODE_ENV === 'production',
     })
 
     if (!token?.backendAccessToken) {
+      console.error('[AVATAR] Backend JWT missing')
+
       return NextResponse.json({ message: 'Backend token не знайдено' }, { status: 401 })
     }
 
@@ -41,7 +50,6 @@ export async function PATCH(request) {
     const data = await response.json().catch(() => null)
 
     console.log('[AVATAR] Backend status:', response.status)
-    console.log('[AVATAR] Backend response:', data)
 
     return NextResponse.json(data, {
       status: response.status,
