@@ -12,16 +12,23 @@ export async function GET(request) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
     }
 
+    const cookieName = process.env.NODE_ENV === 'production' ? '__Secure-authjs.session-token' : 'authjs.session-token'
+
     const token = await getToken({
       req: request,
       secret: process.env.AUTH_SECRET,
+      cookieName,
+      salt: cookieName,
+      secureCookie: process.env.NODE_ENV === 'production',
     })
 
     if (!token?.backendAccessToken) {
+      console.error('[USER ORDERS] Backend JWT missing')
+
       return NextResponse.json({ message: 'Backend token missing' }, { status: 401 })
     }
 
-    const response = await fetch(`${process.env.BACKEND_URL}/api/orders/user`, {
+    const response = await fetch(`${process.env.BACKEND_URL}/api/orders/user/${session.user.id}`, {
       headers: {
         Authorization: `Bearer ${token.backendAccessToken}`,
       },
